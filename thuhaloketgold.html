@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Thu Hà Locket Gold Store</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;700;800&display=swap" rel="stylesheet">
+    <!-- Babel for JSX support -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    
+    <style>
+        body { font-family: 'Outfit', sans-serif; }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .gold-gradient-text {
+            background: linear-gradient(to right, #FCD34D, #F59E0B);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .gold-gradient-bg {
+            background: linear-gradient(135deg, #F59E0B 0%, #D97706 100%);
+        }
+        .floating {
+            animation: float 6s ease-in-out infinite;
+        }
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-20px); }
+            100% { transform: translateY(0px); }
+        }
+        /* Animation for modal */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.95); }
+            to { opacity: 1; transform: scale(1); }
+        }
+        .animate-fadeIn {
+            animation: fadeIn 0.2s ease-out forwards;
+        }
+        .pulse-ring {
+            animation: pulse-ring 2s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+        }
+        @keyframes pulse-ring {
+            0% { transform: scale(0.8); opacity: 0.8; }
+            100% { transform: scale(2); opacity: 0; }
+        }
+    </style>
+</head>
+<body class="bg-zinc-950 text-white overflow-x-hidden selection:bg-amber-500 selection:text-black">
+    <div id="root"></div>
+
+    <!-- React & ReactDOM & Babel -->
+    <script type="importmap">
+        {
+          "imports": {
+            "react": "https://esm.sh/react@18.2.0",
+            "react-dom/client": "https://esm.sh/react-dom@18.2.0/client",
+            "lucide-react": "https://esm.sh/lucide-react@0.263.1"
+          }
+        }
+    </script>
+    <!-- Modified script type to "text/babel" with data-type="module" for JSX support -->
+    <script type="text/babel" data-type="module">
+        import React, { useState, useEffect } from 'react';
+        import { createRoot } from 'react-dom/client';
+        import { Star, Shield, Zap, Smartphone, CheckCircle, MessageCircle, Menu, X, ChevronRight, Heart, Lock, Image, Phone, MapPin, Calendar, PhoneCall } from 'lucide-react';
+
+        const App = () => {
+            const [isMenuOpen, setIsMenuOpen] = useState(false);
+            const [scrolled, setScrolled] = useState(false);
+            const [showModal, setShowModal] = useState(false);
+            const [selectedPackage, setSelectedPackage] = useState('');
+            
+            // State for form data
+            const [formData, setFormData] = useState({
+                name: '',
+                phone: '',
+                area: ''
+            });
+
+            // Handle scroll for navbar styling
+            useEffect(() => {
+                const handleScroll = () => {
+                setScrolled(window.scrollY > 50);
+                };
+                window.addEventListener('scroll', handleScroll);
+                return () => window.removeEventListener('scroll', handleScroll);
+            }, []);
+
+            const scrollToSection = (id) => {
+                setIsMenuOpen(false);
+                const element = document.getElementById(id);
+                if (element) {
+                element.scrollIntoView({ behavior: 'smooth' });
+                }
+            };
+
+            const handleBuy = (packageName) => {
+                setSelectedPackage(packageName);
+                setShowModal(true);
+            }
+
+            // --- LOGIC GỬI TIN NHẮN SMS (CHỈ DÀNH CHO IPHONE) ---
+            const handleFormSubmit = (e) => {
+                e.preventDefault();
+                
+                // 1. Validate: Kiểm tra xem đã nhập đủ chưa
+                if (!formData.name || !formData.phone || !formData.area) {
+                    alert("Vui lòng điền đầy đủ thông tin để Hà liên hệ lại nhé!");
+                    return;
+                }
+
+                // 2. Kiểm tra thiết bị (Chỉ cho phép iPhone/iPad/iPod)
+                const isIos = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+
+                if (!isIos) {
+                    alert("Tính năng đặt lịch tự động qua SMS này chỉ hỗ trợ trên iPhone. Bạn vui lòng liên hệ trực tiếp qua Zalo hoặc Messenger bên dưới nhé!");
+                    return;
+                }
+
+                // 3. Soạn nội dung tin nhắn
+                const message = `Chào Thu Hà, mình muốn đặt lịch cài Locket Gold. Tên mình là ${formData.name}, SĐT ${formData.phone}, tại khu vực ${formData.area}. (${selectedPackage || 'Cần tư vấn thêm'})`;
+
+                // 4. Mở ứng dụng tin nhắn (Dùng cú pháp chuẩn cho iOS là dấu &)
+                window.location.href = `sms:0969276416&body=${encodeURIComponent(message)}`;
+            };
+
+            const handleInputChange = (e) => {
+                const { name, value } = e.target;
+                setFormData(prev => ({
+                    ...prev,
+                    [name]: value
+                }));
+            };
+
+            return (
+                <div className="min-h-screen bg-zinc-950 text-white overflow-x-hidden selection:bg-amber-500 selection:text-black relative">
+                
+                {/* --- FLOATING CONTACT BUTTON --- */}
+                <div className="fixed bottom-6 right-6 z-40 flex flex-col gap-3">
+                    {/* Hotline Button */}
+                    <a href="tel:0969276416" className="relative w-14 h-14 bg-red-600 rounded-full flex items-center justify-center shadow-lg shadow-red-600/40 hover:scale-110 transition-transform group" title="Gọi Hotline">
+                         <div className="absolute inset-0 bg-red-600 rounded-full pulse-ring -z-10"></div>
+                        <PhoneCall size={24} fill="white" />
+                    </a>
+                    {/* Messenger Button */}
+                    <a href="https://www.messenger.com/e2ee/t/24493548276916587" target="_blank" rel="noopener noreferrer" className="relative w-14 h-14 bg-blue-600 rounded-full flex items-center justify-center shadow-lg shadow-blue-600/40 hover:scale-110 transition-transform" title="Chat Messenger">
+                        <MessageCircle size={28} fill="white" />
+                    </a>
+                    {/* Zalo Button */}
+                    <a href="https://zaloapp.com/qr/p/1crtnyhkb2hoa?src=qr" target="_blank" rel="noopener noreferrer" className="relative w-14 h-14 bg-green-500 rounded-full flex items-center justify-center shadow-lg shadow-green-500/40 hover:scale-110 transition-transform" title="Chat Zalo">
+                        <Phone size={28} fill="white" />
+                        <span className="absolute -top-1 -right-1 w-4 h-4 bg-green-400 rounded-full border-2 border-black animate-ping"></span>
+                    </a>
+                </div>
+
+                {/* --- NAVIGATION --- */}
+                <nav className={`fixed w-full z-50 transition-all duration-300 ${scrolled ? 'bg-zinc-950/80 backdrop-blur-md border-b border-white/10 py-4' : 'bg-transparent py-6'}`}>
+                    <div className="container mx-auto px-6 flex justify-between items-center">
+                    <div className="flex items-center gap-2 font-bold text-2xl tracking-tighter">
+                        <div className="w-8 h-8 bg-amber-500 rounded-full flex items-center justify-center text-black">
+                        <Heart size={18} fill="black" />
+                        </div>
+                        <span>Thu Hà<span className="text-amber-400">Locket</span></span>
+                    </div>
+
+                    {/* Desktop Menu */}
+                    <div className="hidden md:flex items-center gap-8 font-medium text-zinc-300">
+                        <button onClick={() => scrollToSection('features')} className="hover:text-amber-400 transition-colors">Tính năng</button>
+                        <button onClick={() => scrollToSection('steps')} className="hover:text-amber-400 transition-colors">Quy trình</button>
+                        <button onClick={() => scrollToSection('pricing')} className="hover:text-amber-400 transition-colors">Bảng giá</button>
+                        <button 
+                        onClick={() => handleBuy('Đặt Lịch Nhanh')}
+                        className="px-6 py-2 bg-amber-500 hover:bg-amber-400 text-black font-bold rounded-full transition-all transform hover:scale-105 shadow-lg shadow-amber-500/20"
+                        >
+                        Đặt Lịch
+                        </button>
+                    </div>
+
+                    {/* Mobile Menu Toggle */}
+                    <button onClick={() => setIsMenuOpen(!isMenuOpen)} className="md:hidden text-white">
+                        {isMenuOpen ? <X /> : <Menu />}
+                    </button>
+                    </div>
+
+                    {/* Mobile Menu Dropdown */}
+                    {isMenuOpen && (
+                    <div className="absolute top-full left-0 w-full bg-zinc-900 border-b border-white/10 p-6 flex flex-col gap-4 md:hidden shadow-2xl">
+                        <button onClick={() => scrollToSection('features')} className="text-left py-2 text-lg font-medium">Tính năng</button>
+                        <button onClick={() => scrollToSection('steps')} className="text-left py-2 text-lg font-medium">Quy trình</button>
+                        <button onClick={() => scrollToSection('pricing')} className="text-left py-2 text-lg font-medium">Bảng giá</button>
+                        <button onClick={() => { handleBuy('Đặt Lịch Nhanh'); setIsMenuOpen(false); }} className="w-full py-3 bg-amber-500 text-black font-bold rounded-xl">Đặt Lịch Ngay</button>
+                    </div>
+                    )}
+                </nav>
+
+                {/* --- HERO SECTION --- */}
+                <section className="relative pt-32 pb-20 lg:pt-48 lg:pb-32 overflow-hidden">
+                    {/* Background Blobs */}
+                    <div className="absolute top-20 right-0 w-[500px] h-[500px] bg-amber-500/20 rounded-full blur-[120px] -z-10"></div>
+                    <div className="absolute bottom-0 left-0 w-[300px] h-[300px] bg-purple-500/20 rounded-full blur-[100px] -z-10"></div>
+
+                    <div className="container mx-auto px-6 grid lg:grid-cols-2 gap-12 items-center">
+                    <div className="text-center lg:text-left z-10">
+                        <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full glass-card text-amber-400 text-sm font-semibold mb-6">
+                        <Star size={14} fill="currentColor" />
+                        <span>Uy Tín - Thực Hiện Trực Tiếp TP.HCM</span>
+                        </div>
+                        <h1 className="text-5xl lg:text-7xl font-extrabold leading-tight mb-6">
+                        Nâng cấp <br/>
+                        <span className="gold-gradient-text">Locket Gold</span> <br/>
+                        Chỉ 25k/tháng
+                        </h1>
+                        <p className="text-zinc-400 text-lg mb-8 max-w-xl mx-auto lg:mx-0">
+                        Upload video, icon độc quyền. Hỗ trợ cài đặt tận tay để đảm bảo an toàn tuyệt đối.
+                        <br/>
+                        <strong className="text-white flex items-center gap-2 mt-2 justify-center lg:justify-start"><MapPin size={18} className="text-red-500"/> Thực hiện trực tiếp tại TP.Hồ Chí Minh</strong>
+                        </p>
+                        <div className="flex flex-col sm:flex-row gap-4 justify-center lg:justify-start">
+                        <button 
+                            onClick={() => handleBuy('Đặt Lịch Ngay')}
+                            className="px-8 py-4 gold-gradient-bg text-black text-lg font-bold rounded-full shadow-lg shadow-amber-500/30 hover:shadow-amber-500/50 transition-all transform hover:-translate-y-1 flex items-center justify-center gap-2"
+                        >
+                            <Calendar size={20} /> Đặt lịch ngay
+                        </button>
+                        <button 
+                            onClick={() => scrollToSection('steps')}
+                            className="px-8 py-4 glass-card hover:bg-white/10 text-white text-lg font-semibold rounded-full transition-all flex items-center justify-center gap-2"
+                        >
+                            Xem quy trình
+                        </button>
+                        </div>
+                        <div className="mt-8 flex items-center justify-center lg:justify-start gap-4 text-sm text-zinc-500">
+                        <div className="flex items-center gap-1"><CheckCircle size={14} className="text-green-500"/> Cài xong mới thanh toán</div>
+                        <div className="flex items-center gap-1"><CheckCircle size={14} className="text-green-500"/> Người thật việc thật</div>
+                        </div>
+                    </div>
+
+                    {/* Hero Image / Mockup */}
+                    <div className="relative flex justify-center lg:justify-end">
+                        <div className="relative w-[280px] sm:w-[320px] h-[580px] sm:h-[640px] bg-black rounded-[50px] border-8 border-zinc-800 shadow-2xl floating overflow-hidden">
+                        {/* Screen Content */}
+                        <div className="w-full h-full bg-zinc-900 relative flex flex-col items-center pt-12">
+                            <div className="absolute top-0 w-40 h-6 bg-black rounded-b-2xl z-20"></div>
+                            
+                            {/* Mock App UI */}
+                            <div className="w-full px-6 mt-8">
+                            <div className="w-full aspect-square rounded-3xl bg-amber-500 overflow-hidden relative mb-6 shadow-lg shadow-amber-500/20">
+                                <img src="https://images.unsplash.com/photo-1515378791036-0648a3ef77b2?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80" className="w-full h-full object-cover opacity-80" alt="Couple" />
+                                <div className="absolute top-4 right-4 bg-black/50 backdrop-blur px-3 py-1 rounded-full text-amber-400 text-xs font-bold border border-amber-500/50 flex items-center gap-1">
+                                    <Star size={10} fill="currentColor"/> GOLD
+                                </div>
+                            </div>
+                            <div className="flex justify-between items-center mb-4">
+                                <div className="flex items-center gap-2">
+                                    <div className="w-10 h-10 rounded-full bg-gray-700 overflow-hidden border-2 border-amber-500">
+                                        <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?ixlib=rb-4.0.3&auto=format&fit=crop&w=100&q=80" alt="Avatar" />
+                                    </div>
+                                    <div>
+                                        <div className="text-white text-sm font-bold">Bae ❤️</div>
+                                        <div className="text-zinc-500 text-xs">vừa xong</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div className="space-y-3">
+                                <div className="h-2 w-3/4 bg-zinc-800 rounded-full"></div>
+                                <div className="h-2 w-1/2 bg-zinc-800 rounded-full"></div>
+                            </div>
+                            </div>
+                            
+                            {/* Bottom Upgrade Banner Mockup */}
+                            <div className="absolute bottom-8 w-[90%] glass-card p-4 rounded-2xl border border-amber-500/30">
+                                <div className="text-amber-400 text-sm font-bold mb-1">Locket Gold Active</div>
+                                <div className="text-zinc-400 text-xs">Đã cài đặt trực tiếp tại Store</div>
+                            </div>
+                        </div>
+                        </div>
+                        {/* Decorative Elements */}
+                        <div className="absolute top-1/4 -right-12 glass-card p-4 rounded-2xl animate-bounce hidden lg:block">
+                            <MapPin className="text-red-500 mb-2" size={32} />
+                            <div className="text-xs font-bold">Tại TP.HCM</div>
+                        </div>
+                        <div className="absolute bottom-1/4 -left-12 glass-card p-4 rounded-2xl animate-pulse hidden lg:block">
+                            <div className="text-2xl font-bold text-amber-400">25k</div>
+                            <div className="text-xs text-zinc-400">mỗi tháng</div>
+                        </div>
+                    </div>
+                    </div>
+                </section>
+
+                {/* --- FEATURES --- */}
+                <section id="features" className="py-20 bg-zinc-900/50">
+                    <div className="container mx-auto px-6">
+                    <div className="text-center mb-16">
+                        <h2 className="text-3xl md:text-4xl font-bold mb-4">Tại sao nên chọn <span className="text-amber-400">Gold?</span></h2>
+                        <p className="text-zinc-400">Mở khóa toàn bộ sức mạnh của Locket Widget.</p>
+                    </div>
+
+                    <div className="grid md:grid-cols-3 gap-8">
+                        <FeatureCard 
+                        icon={<Zap size={32} className="text-amber-400"/>}
+                        title="Upload Video Dài"
+                        desc="Không còn bị giới hạn thời gian. Quay và chia sẻ những khoảnh khắc dài hơn, trọn vẹn hơn."
+                        />
+                        <FeatureCard 
+                        icon={<Image size={32} className="text-amber-400"/>}
+                        title="Upload ảnh từ thư viện"
+                        desc="Không bắt buộc chụp trực tiếp. Tự do tải lên những bức ảnh xinh lung linh từ thư viện máy."
+                        />
+                        <FeatureCard 
+                        icon={<Smartphone size={32} className="text-amber-400"/>}
+                        title="Icon App Độc Quyền"
+                        desc="Thay đổi icon ứng dụng trên màn hình chính với bộ sưu tập icon sang chảnh."
+                        />
+                    </div>
+                    </div>
+                </section>
+
+                 {/* --- STEPS TO BUY (UPDATED FOR IN-PERSON) --- */}
+                 <section id="steps" className="py-20 border-y border-white/5 bg-zinc-900/30">
+                    <div className="container mx-auto px-6 text-center">
+                        <h2 className="text-3xl md:text-4xl font-bold mb-4">Quy trình <span className="text-amber-400">Cài Đặt Trực Tiếp</span></h2>
+                        <p className="text-zinc-400 mb-12">Đảm bảo an toàn tuyệt đối - Hỗ trợ tận nơi tại TP.HCM</p>
+                        
+                        <div className="grid md:grid-cols-3 gap-8 relative">
+                            {/* Connecting Line (Desktop only) */}
+                            <div className="hidden md:block absolute top-1/2 left-0 w-full h-1 bg-zinc-800 -z-10 transform -translate-y-1/2"></div>
+
+                            <div className="bg-zinc-900 p-8 rounded-3xl border border-white/10 relative hover:-translate-y-2 transition-transform">
+                                <div className="w-12 h-12 bg-amber-500 rounded-full flex items-center justify-center text-black font-bold text-xl mx-auto mb-6 relative z-10 border-4 border-zinc-900">1</div>
+                                <h3 className="text-xl font-bold mb-2">Liên hệ Đặt Lịch</h3>
+                                <p className="text-zinc-400 text-sm">Nhắn tin Zalo/Mess để chọn thời gian và địa điểm thực hiện thuận tiện nhất (Cafe/Store).</p>
+                            </div>
+
+                            <div className="bg-zinc-900 p-8 rounded-3xl border border-white/10 relative hover:-translate-y-2 transition-transform">
+                                <div className="w-12 h-12 bg-amber-500 rounded-full flex items-center justify-center text-black font-bold text-xl mx-auto mb-6 relative z-10 border-4 border-zinc-900">2</div>
+                                <h3 className="text-xl font-bold mb-2">Thực hiện & Cài đặt</h3>
+                                <p className="text-zinc-400 text-sm">Thực hiện trực tiếp tại TP.HCM. Hà sẽ thao tác cài đặt Gold ngay trên máy của bạn trong 5 phút.</p>
+                            </div>
+
+                            <div className="bg-zinc-900 p-8 rounded-3xl border border-white/10 relative hover:-translate-y-2 transition-transform">
+                                <div className="w-12 h-12 bg-amber-500 rounded-full flex items-center justify-center text-black font-bold text-xl mx-auto mb-6 relative z-10 border-4 border-zinc-900">3</div>
+                                <h3 className="text-xl font-bold mb-2">Kiểm tra & Thanh toán</h3>
+                                <p className="text-zinc-400 text-sm">Bạn kiểm tra máy đã lên Gold chưa. Hài lòng mới thanh toán (Tiền mặt/CK).</p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+
+                {/* --- SECURITY PROMISE --- */}
+                <section id="security" className="py-20 relative overflow-hidden">
+                    <div className="container mx-auto px-6 relative z-10">
+                    <div className="glass-card rounded-3xl p-8 md:p-12 flex flex-col md:flex-row items-center gap-12 border-amber-500/20">
+                        <div className="flex-1">
+                        <div className="w-16 h-16 bg-green-500/20 rounded-full flex items-center justify-center mb-6 text-green-400">
+                            <Lock size={32} />
+                        </div>
+                        <h2 className="text-3xl font-bold mb-4">Tại sao phải <span className="text-green-400">Thực Hiện Trực Tiếp?</span></h2>
+                        <p className="text-zinc-300 text-lg mb-6 leading-relaxed">
+                            Để đảm bảo tính minh bạch và hỗ trợ tốt nhất cho khách hàng không rành công nghệ.
+                        </p>
+                        <ul className="space-y-3">
+                            <li className="flex items-center gap-3 text-zinc-400">
+                            <CheckCircle size={18} className="text-green-500 flex-shrink-0" /> 
+                            Không cần gửi tài khoản/mật khẩu qua mạng
+                            </li>
+                            <li className="flex items-center gap-3 text-zinc-400">
+                            <CheckCircle size={18} className="text-green-500 flex-shrink-0" /> 
+                            Được hướng dẫn sử dụng tận tay
+                            </li>
+                            <li className="flex items-center gap-3 text-zinc-400">
+                            <CheckCircle size={18} className="text-green-500 flex-shrink-0" /> 
+                            An tâm tuyệt đối, không lo lừa đảo
+                            </li>
+                        </ul>
+                        </div>
+                        <div className="flex-1 flex justify-center">
+                        {/* Security Illustration abstract */}
+                        <div className="relative">
+                            <div className="absolute inset-0 bg-green-500 blur-[60px] opacity-20"></div>
+                            <Shield size={200} className="text-zinc-800 relative z-10 fill-zinc-900 stroke-green-500" strokeWidth={1} />
+                            <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 z-20">
+                                <MapPin size={60} className="text-green-400" fill="black" />
+                            </div>
+                        </div>
+                        </div>
+                    </div>
+                    </div>
+                </section>
+
+                {/* --- PRICING --- */}
+                <section id="pricing" className="py-20">
+                    <div className="container mx-auto px-6 text-center">
+                    <h2 className="text-3xl md:text-4xl font-bold mb-4">Gói nâng cấp <span className="text-amber-400">Siêu Rẻ</span></h2>
+                    <p className="text-zinc-400 mb-12">Giá áp dụng cho cài đặt trực tiếp tại TP.HCM</p>
+                    
+                    <div className="grid md:grid-cols-2 gap-8 max-w-4xl mx-auto">
+                        
+                        {/* Gói 1 Tháng */}
+                        <div className="relative group">
+                            <div className="absolute -top-4 left-1/2 transform -translate-x-1/2 bg-zinc-700 text-white px-4 py-1 rounded-full text-xs font-bold z-20 shadow-lg">
+                                THỬ NGHIỆM
+                            </div>
+                            <div className="glass-card rounded-3xl p-8 border border-white/10 h-full flex flex-col relative overflow-hidden hover:border-amber-500/50 transition-all">
+                                <div className="text-left mb-4">
+                                    <h3 className="text-xl font-bold text-zinc-300">Gói 1 Tháng</h3>
+                                    <div className="text-zinc-500 text-sm">Trải nghiệm full tính năng</div>
+                                </div>
+                                
+                                <div className="flex items-end gap-2 mb-6">
+                                <span className="text-5xl font-extrabold text-white">25k</span>
+                                <div className="flex flex-col items-start mb-1">
+                                    <span className="text-zinc-500 line-through text-sm">49k</span>
+                                    <span className="text-amber-400 text-xs font-bold">-50%</span>
+                                </div>
+                                </div>
+
+                                <div className="space-y-4 mb-8 text-left flex-grow">
+                                <PricingItem text="Cài đặt trực tiếp lấy ngay" />
+                                <PricingItem text="Không cần mật khẩu iCloud" />
+                                <PricingItem text="Bảo hành 1 tháng" />
+                                </div>
+
+                                <button 
+                                onClick={() => handleBuy('Gói 1 Tháng - 25k')}
+                                className="w-full py-4 bg-zinc-800 hover:bg-zinc-700 text-white font-bold rounded-xl transition-all border border-white/10"
+                                >
+                                Đặt Lịch Cài
+                                </button>
+                            </div>
+                        </div>
+
+                        {/* Gói 3 Tháng - HOT */}
+                        <div className="relative group">
+                            <div className="absolute -top-5 left-1/2 transform -translate-x-1/2 bg-gradient-to-r from-red-500 to-pink-600 text-white px-6 py-1.5 rounded-full text-sm font-bold z-20 shadow-lg animate-pulse">
+                                BÁN CHẠY NHẤT 🔥
+                            </div>
+                            <div className="glass-card rounded-3xl p-8 border-2 border-amber-500 h-full flex flex-col relative overflow-hidden bg-amber-500/5">
+                                <div className="absolute top-0 right-0 p-4 opacity-10">
+                                    <Star size={100} fill="white"/>
+                                </div>
+                                
+                                <div className="text-left mb-4">
+                                    <h3 className="text-xl font-bold text-amber-400">Gói 3 Tháng</h3>
+                                    <div className="text-zinc-400 text-sm">Tiết kiệm hơn, dùng lâu hơn</div>
+                                </div>
+                                
+                                <div className="flex items-end gap-2 mb-6">
+                                <span className="text-5xl font-extrabold text-amber-400">70k</span>
+                                <div className="flex flex-col items-start mb-1">
+                                    <span className="text-zinc-500 line-through text-sm">147k</span>
+                                    <span className="text-green-400 text-xs font-bold">Siêu Tiết Kiệm</span>
+                                </div>
+                                </div>
+
+                                <div className="space-y-4 mb-8 text-left flex-grow">
+                                <PricingItem text="Cài đặt trực tiếp lấy ngay" />
+                                <PricingItem text="Không cần mật khẩu iCloud" />
+                                <PricingItem text="Bảo hành trọn 3 tháng" />
+                                <PricingItem text="Tặng kèm Icon App độc quyền" />
+                                </div>
+
+                                <button 
+                                onClick={() => handleBuy('Gói 3 Tháng - 70k')}
+                                className="w-full py-4 bg-amber-500 hover:bg-amber-400 text-black font-bold rounded-xl transition-all shadow-lg shadow-amber-500/20 transform group-hover:scale-105"
+                                >
+                                Đặt Lịch Ngay
+                                </button>
+                            </div>
+                        </div>
+
+                    </div>
+                    </div>
+                </section>
+
+                {/* --- TESTIMONIALS --- */}
+                <section className="py-20 bg-zinc-900/30 border-y border-white/5">
+                    <div className="container mx-auto px-6">
+                    <h2 className="text-2xl font-bold mb-10 text-center">Feedback cực <span className="text-amber-400">Keo Lỳ</span> 💅</h2>
+                    <div className="grid md:grid-cols-3 gap-6">
+                        <Testimonial 
+                            name="Hà Linh" 
+                            role="Sinh viên" 
+                            content="Lúc đầu ngại đưa máy cho người lạ, mà gặp Hà ở quán cafe thấy dễ thương, nhiệt tình lắm. 5p là xong." 
+                        />
+                        <Testimonial 
+                            name="Minh Khôi" 
+                            role="Gen Z" 
+                            content="Thích nhất là được thực hiện trực tiếp, không sợ lừa đảo. Shop uy tín, cài xong test ok mới trả tiền." 
+                        />
+                        <Testimonial 
+                            name="Thảo Trang" 
+                            role="Creator" 
+                            content="Dịch vụ tận nơi xịn xò. Mình ở Q3 Hà chạy qua cái vèo. Gold dùng mượt, vote 5 sao." 
+                        />
+                    </div>
+                    </div>
+                </section>
+
+                {/* --- FAQ --- */}
+                <section className="py-20">
+                    <div className="container mx-auto px-6 max-w-3xl">
+                    <h2 className="text-3xl font-bold mb-8 text-center">Câu hỏi thường gặp</h2>
+                    <div className="space-y-4">
+                        <FaqItem q="Địa chỉ thực hiện ở đâu tại TP.HCM?" a="Mình linh động thực hiện tại các quán cafe trung tâm (Q1, Q3, Q10) hoặc địa điểm thuận tiện cho cả 2 bên nhé." />
+                        <FaqItem q="Tại sao phải thực hiện trực tiếp?" a="Để đảm bảo an toàn tuyệt đối cho thiết bị của bạn và mình có thể hỗ trợ cài đặt, hướng dẫn chi tiết nhất." />
+                        <FaqItem q="Thanh toán như thế nào?" a="Bạn kiểm tra máy đã lên Gold ok rồi mới thanh toán trực tiếp bằng Tiền mặt hoặc Chuyển khoản." />
+                    </div>
+                    </div>
+                </section>
+
+                {/* --- FOOTER --- */}
+                <footer className="py-10 border-t border-white/10 text-center">
+                    <div className="container mx-auto px-6">
+                    <div className="flex items-center justify-center gap-2 font-bold text-2xl tracking-tighter mb-6">
+                        <div className="w-8 h-8 bg-zinc-800 rounded-full flex items-center justify-center text-white">
+                            <Heart size={18} fill="white" />
+                        </div>
+                        <span>Thu Hà<span className="text-amber-400">Locket</span></span>
+                    </div>
+                    <p className="text-zinc-500 text-sm mb-6">Dịch vụ cài đặt Locket Gold trực tiếp uy tín hàng đầu TP.HCM.</p>
+                    <div className="flex justify-center gap-6 text-zinc-400 text-sm mb-4">
+                        <a href="#" className="hover:text-amber-400">Điều khoản</a>
+                        <a href="#" className="hover:text-amber-400">Chính sách bảo mật</a>
+                        <a href="#" className="hover:text-amber-400">Liên hệ</a>
+                    </div>
+                    <p className="text-amber-400 text-lg font-bold mb-4">Hotline: 0969.276.416</p>
+                    <div className="mt-4 text-zinc-600 text-xs">
+                        © 2025 Thu Ha Store. All rights reserved.
+                    </div>
+                    </div>
+                </footer>
+
+                {/* --- BOOKING MODAL --- */}
+                {showModal && (
+                    <div className="fixed inset-0 z-[100] flex items-center justify-center px-4">
+                    <div className="absolute inset-0 bg-black/80 backdrop-blur-sm" onClick={() => setShowModal(false)}></div>
+                    <div className="bg-zinc-900 border border-white/10 rounded-3xl p-8 w-full max-w-md relative z-10 animate-fadeIn">
+                        <button onClick={() => setShowModal(false)} className="absolute top-4 right-4 text-zinc-500 hover:text-white"><X /></button>
+                        
+                        <h3 className="text-2xl font-bold mb-2 text-center">Đặt Lịch Thực Hiện Trực Tiếp</h3>
+                        {selectedPackage && <div className="text-center mb-4 text-amber-400 font-bold border border-amber-500/30 bg-amber-500/10 py-2 rounded-lg">Quan tâm: {selectedPackage}</div>}
+                        
+                        <div className="text-center mb-6">
+                            <p className="text-zinc-400 text-sm mb-2">Hotline hỗ trợ:</p>
+                            <a href="tel:0969276416" className="text-2xl font-bold text-amber-400 hover:underline">0969.276.416</a>
+                        </div>
+
+                        <p className="text-zinc-400 text-center mb-6 text-sm">Để lại thông tin để Hà liên hệ chốt lịch hẹn nhé!</p>
+                        
+                        <form className="space-y-4" onSubmit={handleFormSubmit}>
+                        <div>
+                            <label className="block text-zinc-400 text-sm mb-2">Tên của bạn</label>
+                            <input 
+                                type="text" 
+                                name="name"
+                                value={formData.name}
+                                onChange={handleInputChange}
+                                className="w-full bg-black/50 border border-white/10 rounded-xl p-3 text-white focus:outline-none focus:border-amber-500" 
+                                placeholder="Nhập tên..." 
+                            />
+                        </div>
+                        <div>
+                            <label className="block text-zinc-400 text-sm mb-2">Số điện thoại / Zalo</label>
+                            <input 
+                                type="text" 
+                                name="phone"
+                                value={formData.phone}
+                                onChange={handleInputChange}
+                                className="w-full bg-black/50 border border-white/10 rounded-xl p-3 text-white focus:outline-none focus:border-amber-500" 
+                                placeholder="0912xxx..." 
+                            />
+                        </div>
+                        <div>
+                            <label className="block text-zinc-400 text-sm mb-2">Khu vực bạn muốn thực hiện (Quận/Huyện)</label>
+                            <input 
+                                type="text" 
+                                name="area"
+                                value={formData.area}
+                                onChange={handleInputChange}
+                                className="w-full bg-black/50 border border-white/10 rounded-xl p-3 text-white focus:outline-none focus:border-amber-500" 
+                                placeholder="VD: Quận 1, Bình Thạnh..." 
+                            />
+                        </div>
+                        <button type="submit" className="w-full bg-amber-500 text-black font-bold py-3 rounded-xl hover:bg-amber-400 transition-colors mt-2">
+                            Gửi yêu cầu đặt lịch
+                        </button>
+                        </form>
+
+                        <div className="mt-6 pt-6 border-t border-white/10 text-center">
+                        <p className="text-zinc-400 text-sm mb-3">Hoặc chat nhanh để chốt lịch:</p>
+                        <div className="flex gap-3 justify-center">
+                            <a 
+                                href="https://www.messenger.com/e2ee/t/24493548276916587"
+                                target="_blank" 
+                                rel="noopener noreferrer"
+                                className="flex-1 bg-blue-600 hover:bg-blue-500 py-2 rounded-lg text-sm font-bold transition-colors flex items-center justify-center"
+                            >
+                                Messenger
+                            </a>
+                            <a 
+                                href="https://zaloapp.com/qr/p/1crtnyhkb2hoa?src=qr" 
+                                target="_blank" 
+                                rel="noopener noreferrer"
+                                className="flex-1 bg-green-600 hover:bg-green-500 py-2 rounded-lg text-sm font-bold transition-colors flex items-center justify-center"
+                            >
+                                Zalo
+                            </a>
+                        </div>
+                        </div>
+                    </div>
+                    </div>
+                )}
+                </div>
+            );
+        };
+
+        // --- Sub Components ---
+
+        const FeatureCard = ({ icon, title, desc }) => (
+        <div className="glass-card p-8 rounded-3xl hover:bg-white/5 transition-all border border-transparent hover:border-amber-500/30 group">
+            <div className="mb-4 p-3 bg-zinc-800 w-fit rounded-2xl group-hover:scale-110 transition-transform duration-300">{icon}</div>
+            <h3 className="text-xl font-bold mb-3">{title}</h3>
+            <p className="text-zinc-400 leading-relaxed">{desc}</p>
+        </div>
+        );
+
+        const PricingItem = ({ text }) => (
+        <div className="flex items-center gap-3 text-zinc-300">
+            <div className="w-5 h-5 rounded-full bg-amber-500/20 flex items-center justify-center flex-shrink-0">
+            <CheckCircle size={12} className="text-amber-500" />
+            </div>
+            <span>{text}</span>
+        </div>
+        );
+
+        const Testimonial = ({ name, role, content }) => (
+        <div className="bg-zinc-900 p-6 rounded-2xl border border-white/5">
+            <div className="flex items-center gap-1 mb-4 text-amber-500">
+            <Star size={14} fill="currentColor" />
+            <Star size={14} fill="currentColor" />
+            <Star size={14} fill="currentColor" />
+            <Star size={14} fill="currentColor" />
+            <Star size={14} fill="currentColor" />
+            </div>
+            <p className="text-zinc-300 mb-6 italic">"{content}"</p>
+            <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-full bg-gradient-to-tr from-amber-400 to-pink-500"></div>
+            <div>
+                <div className="font-bold text-sm">{name}</div>
+                <div className="text-xs text-zinc-500">{role}</div>
+            </div>
+            </div>
+        </div>
+        );
+
+        const FaqItem = ({ q, a }) => {
+        const [isOpen, setIsOpen] = useState(false);
+        return (
+            <div className="border border-white/10 rounded-xl overflow-hidden bg-zinc-900/50">
+            <button 
+                onClick={() => setIsOpen(!isOpen)}
+                className="w-full px-6 py-4 text-left flex justify-between items-center hover:bg-white/5 transition-colors"
+            >
+                <span className="font-bold">{q}</span>
+                <ChevronRight className={`transform transition-transform ${isOpen ? 'rotate-90 text-amber-500' : 'text-zinc-500'}`} />
+            </button>
+            {isOpen && (
+                <div className="px-6 pb-4 text-zinc-400 text-sm leading-relaxed animate-fadeIn">
+                {a}
+                </div>
+            )}
+            </div>
+        );
+        }
+
+        // Render the app
+        const root = createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
